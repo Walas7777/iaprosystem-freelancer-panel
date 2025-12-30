@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IAProSystem Freelancer Panel</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 text-white min-h-screen flex flex-col items-center justify-center">
+    <div class="max-w-2xl w-full p-8 bg-gray-800 rounded-xl shadow-2xl border border-gray-700">
+        <h1 class="text-3xl font-bold mb-6 text-blue-400">IAProSystem Freelancer</h1>
+        <div id="chat-container" class="h-64 overflow-y-auto mb-4 p-4 bg-gray-900 rounded border border-gray-700">
+            <p class="text-gray-400 italic">Sistema listo. Esperando comandos...</p>
+        </div>
+        <div class="flex gap-2">
+            <input type="text" id="command-input" placeholder="Escribe un comando..." class="flex-1 p-3 bg-gray-700 rounded border border-gray-600 focus:outline-none focus:border-blue-500">
+            <button onclick="sendCommand()" class="px-6 py-3 bg-blue-600 hover:bg-blue-700 rounded font-bold transition">Enviar</button>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'https://freelancer-api.iaprosystems.com';
+
+        async function sendCommand() {
+            const input = document.getElementById('command-input');
+            const container = document.getElementById('chat-container');
+            const content = input.value.trim();
+            
+            if (!content) return;
+
+            // Mostrar mensaje del usuario
+            container.innerHTML += `<div class="mb-2 text-right"><span class="bg-blue-900 px-3 py-1 rounded">${content}</span></div>`;
+            input.value = '';
+
+            try {
+                const response = await fetch(`${API_URL}/command`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        user_id: 'user_01',
+                        session_id: 'sess_01',
+                        input_type: 'text',
+                        content: content,
+                        timestamp: new Date().toISOString()
+                    })
+                });
+                const data = await response.json();
+                container.innerHTML += `<div class="mb-2 text-left"><span class="bg-gray-700 px-3 py-1 rounded">${data.message}</span></div>`;
+            } catch (error) {
+                container.innerHTML += `<div class="mb-2 text-left text-red-400">Error: No se pudo conectar con la API.</div>`;
+            }
+            container.scrollTop = container.scrollHeight;
+        }
+    </script>
+</body>
+</html>
